@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050506">
   <title>Pedro Ryan — Editor de Vídeo</title>
-  <meta name="description" content="Portfólio de Pedro Ryan, editor de vídeo. Edição vertical, ritmo, narrativa e acabamento visual.">
+  <meta name="description" content="Portfólio de Pedro Ryan, editor de vídeos curtos para criadores. Edição vertical, ritmo, narrativa e acabamento visual.">
   <link rel="canonical" href="https://humanovskyz.github.io/Portfolio_ed/">
 
   <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="Pedro Ryan">
   <meta property="og:url" content="https://humanovskyz.github.io/Portfolio_ed/">
   <meta property="og:title" content="Pedro Ryan — Editor de Vídeo">
-  <meta property="og:description" content="Edição com ritmo, intenção e presença.">
+  <meta property="og:description" content="Vídeos curtos com ritmo, narrativa e impacto.">
   <meta property="og:image" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
   <meta property="og:image:secure_url" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
   <meta property="og:image:type" content="image/png">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Pedro Ryan — Editor de Vídeo">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pedro Ryan — Editor de Vídeo">
-  <meta name="twitter:description" content="Edição com ritmo, intenção e presença.">
+  <meta name="twitter:description" content="Vídeos curtos com ritmo, narrativa e impacto.">
   <meta name="twitter:image" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
   <meta name="twitter:image:alt" content="Pedro Ryan — Editor de Vídeo">
 
@@ -202,7 +202,6 @@
     }
     .project.reverse{ grid-template-columns:minmax(280px,420px) minmax(0,1fr); }
     .project.reverse .project-media{ order:-1; }
-    .project.wide{ grid-template-columns:minmax(280px,.72fr) minmax(0,1.28fr); }
     .project-number{ font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--red); margin-bottom:24px; }
     .project-label{
       display:inline-flex; align-items:center; gap:9px; margin-bottom:19px; padding:8px 11px;
@@ -217,15 +216,7 @@
       padding:8px 11px; border-bottom:1px solid var(--line-strong);
       font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:rgba(242,239,234,.68);
     }
-    .project-external{
-      display:inline-flex; align-items:center; gap:10px; margin-top:28px; padding-bottom:7px;
-      color:var(--paper); border-bottom:1px solid rgba(223,36,31,.6);
-      font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase;
-      transition:color .2s,border-color .2s;
-    }
-    .project-external:hover{ color:var(--red); border-color:var(--red); }
     .project-media{ position:relative; width:min(100%,390px); justify-self:center; }
-    .project.wide .project-media{ width:100%; max-width:720px; }
     .project-media::before{
       content:''; position:absolute; inset:22px -22px -22px 22px; z-index:0;
       border:1px solid rgba(223,36,31,.28); border-radius:30px;
@@ -235,9 +226,6 @@
       background:#09090a; border:1px solid var(--line); box-shadow:0 35px 100px rgba(0,0,0,.48);
     }
     .project-video{ display:block; width:100%; height:100%; object-fit:cover; background:#080809; }
-    .youtube-shell{ aspect-ratio:16/9; }
-    .youtube-thumb{ display:block; width:100%; height:100%; object-fit:cover; background:#080809; }
-    .youtube-frame{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#080809; }
     .video-cover{
       position:absolute; inset:0; display:flex; align-items:flex-end; padding:20px;
       background:linear-gradient(to top,rgba(3,3,4,.86),transparent 54%);
@@ -360,7 +348,7 @@
       .hero-bottom{ grid-template-columns:1fr; }
       .hero-actions{ justify-content:flex-start; flex-wrap:wrap; }
       .section-head{ grid-template-columns:1fr; gap:18px; }
-      .project,.project.reverse,.project.wide{ grid-template-columns:1fr; }
+      .project,.project.reverse{ grid-template-columns:1fr; }
       .project.reverse .project-media{ order:initial; }
       .project-media{ width:min(100%,350px); margin-top:10px; }
       .about-grid{ grid-template-columns:1fr; }
@@ -423,7 +411,7 @@
         <p class="eyebrow hero-kicker reveal">Editor de vídeo / Brasil</p>
         <h1 class="hero-title reveal delay-1"><span>Pedro</span><span>Ryan</span></h1>
         <div class="hero-bottom reveal delay-2">
-          <p class="hero-lead">Edição com ritmo, intenção e presença. Do primeiro corte ao último frame.</p>
+          <p class="hero-lead">Vídeos curtos com ritmo, intenção e uma história que prende do primeiro ao último frame.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#trabalhos">Ver trabalhos <span aria-hidden="true">↓</span></a>
             <a class="button button-ghost" href="#contato">Iniciar projeto</a>
@@ -441,27 +429,27 @@
       <div class="section-inner">
         <header class="section-head">
           <p class="eyebrow section-index reveal">01 / Trabalhos</p>
-          <h2 class="section-title reveal delay-1">Peças que transformam atenção em <em>presença.</em></h2>
+          <h2 class="section-title reveal delay-1">Edições curtas feitas para <em>prender a atenção.</em></h2>
         </header>
 
         <div class="project-list">
           <article class="project">
             <div class="project-info reveal">
               <p class="project-number">PR — 001</p>
-              <span class="project-label">Trabalho demonstrativo</span>
-              <h3 class="project-title">Narrativa vertical</h3>
-              <p class="project-copy">Edição de conteúdo falado com foco em retenção: cortes precisos, recortes visuais, legendas e ritmo construído para o formato vertical.</p>
+              <span class="project-label">Edição autoral</span>
+              <h3 class="project-title">Motivação em movimento</h3>
+              <p class="project-copy">Uma fala transformada em vídeo curto com cortes, imagens de apoio e legendas no ritmo da mensagem.</p>
               <div class="project-tags" aria-label="Características do projeto">
-                <span>Short form</span><span>Storytelling</span><span>Sound design</span>
+                <span>Vídeo curto</span><span>Legendas</span><span>Ritmo</span>
               </div>
-              <p class="project-disclaimer">Peça demonstrativa criada para portfólio. Não representa contratação, vínculo comercial ou endosso da pessoa exibida.</p>
+              <p class="project-disclaimer">Estudo de edição independente. O crédito é pela edição, não pela fala ou pelas imagens originais.</p>
             </div>
 
             <div class="project-media reveal delay-1">
               <div class="video-shell">
-                <video class="project-video" src="media/projeto-editorial.mp4" poster="media/projeto-editorial-poster.jpg" playsinline preload="metadata" width="540" height="960" aria-label="Trabalho demonstrativo de edição vertical"></video>
+                <video class="project-video" src="media/moti1.mp4" poster="media/moti1-poster.svg" playsinline preload="none" width="540" height="960" aria-label="Vídeo motivacional editado por Pedro Ryan"></video>
                 <div class="video-cover">
-                  <button class="video-play" type="button" aria-label="Assistir ao trabalho demonstrativo">
+                  <button class="video-play" type="button" aria-label="Assistir à edição motivacional">
                     <span class="play-icon" aria-hidden="true">▶</span>
                     <span class="play-copy"><small>Projeto 01</small><span>Assistir ao vídeo</span></span>
                   </button>
@@ -473,20 +461,20 @@
           <article class="project reverse">
             <div class="project-info reveal">
               <p class="project-number">PR — 002</p>
-              <span class="project-label">Projeto conceitual</span>
-              <h3 class="project-title">Identidade em movimento</h3>
-              <p class="project-copy">Filme promocional desenvolvido como exercício autoral de branding, direção visual e motion design para uma identidade imaginária.</p>
+              <span class="project-label">Edição autoral</span>
+              <h3 class="project-title">Continue em frente</h3>
+              <p class="project-copy">Um discurso condensado em uma peça vertical direta, com tipografia, ritmo e imagens que acompanham a fala.</p>
               <div class="project-tags" aria-label="Características do projeto">
-                <span>Motion</span><span>Brand film</span><span>Direção visual</span>
+                <span>Vídeo curto</span><span>Tipografia</span><span>Storytelling</span>
               </div>
-              <p class="project-disclaimer"><strong>Trabalho fictício para empresa fictícia.</strong> A marca apresentada no vídeo foi criada exclusivamente como exercício de portfólio e não representa uma empresa ou cliente real.</p>
+              <p class="project-disclaimer">Estudo de edição independente. O crédito é pela edição, não pela fala ou pelas imagens originais.</p>
             </div>
 
             <div class="project-media reveal delay-1">
               <div class="video-shell">
-                <video class="project-video" src="media/conceito-marca-ficticia.mp4" poster="media/conceito-marca-ficticia-poster.jpg" playsinline preload="metadata" width="540" height="960" aria-label="Projeto conceitual para marca fictícia"></video>
+                <video class="project-video" src="media/moti2.mp4" poster="media/moti2-poster.svg" playsinline preload="none" width="540" height="960" aria-label="Segundo vídeo motivacional editado por Pedro Ryan"></video>
                 <div class="video-cover">
-                  <button class="video-play" type="button" aria-label="Assistir ao projeto conceitual">
+                  <button class="video-play" type="button" aria-label="Assistir ao segundo vídeo motivacional">
                     <span class="play-icon" aria-hidden="true">▶</span>
                     <span class="play-copy"><small>Projeto 02</small><span>Assistir ao vídeo</span></span>
                   </button>
@@ -495,25 +483,25 @@
             </div>
           </article>
 
-          <article class="project wide">
+          <article class="project">
             <div class="project-info reveal">
               <p class="project-number">PR — 003</p>
-              <span class="project-label">Publicado no YouTube</span>
-              <h3 class="project-title">Onde Está Todo Mundo no Minecraft?</h3>
-              <p class="project-copy">Projeto em formato long form construído para o YouTube, com foco em narrativa, ritmo, ambientação e progressão visual dentro do universo de Minecraft.</p>
+              <span class="project-label">Amostra de edição</span>
+              <h3 class="project-title">Do original à edição</h3>
+              <p class="project-copy">Comparação entre o vídeo original, a versão editada e a timeline. Uma amostra do trabalho de enquadramento, legendas e construção visual por trás de um Short.</p>
               <div class="project-tags" aria-label="Características do projeto">
-                <span>Long form</span><span>Gaming</span><span>Storytelling</span>
+                <span>Antes e depois</span><span>Legendas</span><span>Processo</span>
               </div>
-              <a class="project-external" href="https://www.youtube.com/watch?v=FORbewSgl-g" target="_blank" rel="noopener">Abrir no YouTube <span aria-hidden="true">↗</span></a>
+              <p class="project-disclaimer">Amostra criada para portfólio. O crédito é pela edição, não pelo vídeo original ou pela pessoa exibida.</p>
             </div>
 
             <div class="project-media reveal delay-1">
-              <div class="video-shell youtube-shell" data-youtube-id="FORbewSgl-g" data-youtube-title="Onde Está Todo Mundo no Minecraft?">
-                <img class="youtube-thumb" src="https://i.ytimg.com/vi/FORbewSgl-g/maxresdefault.jpg" alt="Capa do vídeo Onde Está Todo Mundo no Minecraft?" loading="lazy" width="1280" height="720">
+              <div class="video-shell">
+                <video class="project-video" src="media/Instagram_1.mp4" poster="media/Instagram_1-poster.svg" playsinline preload="none" width="540" height="960" aria-label="Comparação entre vídeo original, edição e timeline"></video>
                 <div class="video-cover">
-                  <button class="video-play youtube-play" type="button" aria-label="Assistir Onde Está Todo Mundo no Minecraft?">
+                  <button class="video-play" type="button" aria-label="Assistir à amostra de edição">
                     <span class="play-icon" aria-hidden="true">▶</span>
-                    <span class="play-copy"><small>Projeto 03</small><span>Assistir no site</span></span>
+                    <span class="play-copy"><small>Projeto 03</small><span>Assistir ao vídeo</span></span>
                   </button>
                 </div>
               </div>
@@ -536,13 +524,13 @@
         <div class="about-copy">
           <p class="eyebrow section-index reveal">02 / Sobre</p>
           <h2 class="reveal delay-1">Pedro Ryan.<br><em>Editor por escolha.</em></h2>
-          <p class="reveal delay-2">Meu trabalho começa antes da timeline: entender o que precisa ser sentido, onde a atenção pode cair e qual imagem deve permanecer. Depois, cada corte passa a ter uma função.</p>
+          <p class="reveal delay-2">Edito vídeos curtos com foco na mensagem, no ritmo e na experiência de quem assiste. Cada corte, legenda e escolha de som precisa ajudar a história a avançar.</p>
         </div>
         <aside class="about-card reveal delay-1">
           <p class="eyebrow">Identidade profissional</p>
           <span class="pr-mark" aria-hidden="true"><span>P</span><span class="r">R</span></span>
-          <div class="about-card-row"><span>Foco</span><span>Edição de vídeo</span></div>
-          <div class="about-card-row"><span>Formatos</span><span>Vertical / comercial</span></div>
+          <div class="about-card-row"><span>Foco</span><span>Vídeos curtos</span></div>
+          <div class="about-card-row"><span>Formatos</span><span>Reels / Shorts / TikTok</span></div>
           <div class="about-card-row"><span>Base</span><span>Brasil</span></div>
         </aside>
       </div>
@@ -575,8 +563,8 @@
       <div class="contact-inner">
         <p class="eyebrow reveal">Disponível para novos projetos</p>
         <h2 class="reveal delay-1">Vamos criar algo que <em>fique.</em></h2>
-        <p class="reveal delay-2">Conte o que você tem em mente. Eu respondo com uma direção clara para transformar o material em vídeo.</p>
-        <a class="contact-link reveal delay-2" href="https://www.instagram.com/pedroryan_111/" target="_blank" rel="noopener">Falar no Instagram</a>
+        <p class="reveal delay-2">Tem uma ideia ou material bruto? Me conte o que você quer comunicar e vamos transformá-lo em um vídeo curto.</p>
+        <a class="contact-link reveal delay-2" href="https://www.instagram.com/pedrofr_editor/" target="_blank" rel="noopener">Falar no Instagram</a>
       </div>
       <footer>
         <span>© 2026 Pedro Ryan</span>
@@ -626,7 +614,7 @@
       revealEls.forEach(el => el.classList.add('in-view'));
     }
 
-    const videoShells = document.querySelectorAll('.video-shell:not(.youtube-shell)');
+    const videoShells = document.querySelectorAll('.video-shell');
     videoShells.forEach(shell => {
       const video = shell.querySelector('video');
       const button = shell.querySelector('.video-play');
@@ -665,22 +653,6 @@
         shell.classList.remove('playing');
         document.body.classList.remove('media-playing');
       });
-    });
-
-    document.querySelectorAll('.youtube-shell').forEach(shell => {
-      const button = shell.querySelector('.youtube-play');
-      button.addEventListener('click', () => {
-        const frame = document.createElement('iframe');
-        frame.className = 'youtube-frame';
-        frame.src = `https://www.youtube-nocookie.com/embed/${shell.dataset.youtubeId}?autoplay=1&rel=0`;
-        frame.title = shell.dataset.youtubeTitle;
-        frame.loading = 'lazy';
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        frame.allowFullscreen = true;
-        shell.replaceChildren(frame);
-        shell.classList.add('playing');
-      }, { once:true });
     });
 
     const cursorDot = document.getElementById('cursorDot');
