@@ -1,687 +1,184 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050506">
-  <title>Pedro Ryan — Editor de Vídeo</title>
-  <meta name="description" content="Portfólio de Pedro Ryan, editor de vídeos curtos para criadores. Edição vertical, ritmo, narrativa e acabamento visual.">
-  <link rel="canonical" href="https://humanovskyz.github.io/Portfolio_ed/">
-
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="pt_BR">
-  <meta property="og:site_name" content="Pedro Ryan">
-  <meta property="og:url" content="https://humanovskyz.github.io/Portfolio_ed/">
-  <meta property="og:title" content="Pedro Ryan — Editor de Vídeo">
-  <meta property="og:description" content="Vídeos curtos com ritmo, narrativa e impacto.">
-  <meta property="og:image" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
-  <meta property="og:image:secure_url" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Pedro Ryan — Editor de Vídeo">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Pedro Ryan — Editor de Vídeo">
-  <meta name="twitter:description" content="Vídeos curtos com ritmo, narrativa e impacto.">
-  <meta name="twitter:image" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
-  <meta name="twitter:image:alt" content="Pedro Ryan — Editor de Vídeo">
-
-  <link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="media/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest">
-  <meta name="apple-mobile-web-app-title" content="Pedro Ryan">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,ital,wght@6..96,400;6..96,500;6..96,600;6..96,700;6..96,400&family=Manrope:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="media/castle-hero.png">
-
-  <style>
-    :root{
-      --bg:#050506;
-      --bg-soft:#0a0a0c;
-      --panel:#101013;
-      --paper:#f2efea;
-      --muted:#99979b;
-      --line:rgba(255,255,255,.11);
-      --line-strong:rgba(255,255,255,.2);
-      --red:#df241f;
-      --red-deep:#7d0d0a;
-      --serif:'Bodoni Moda', Georgia, serif;
-      --sans:'Manrope', Arial, sans-serif;
-      --mono:'JetBrains Mono', monospace;
-    }
-
-    *{ box-sizing:border-box; margin:0; padding:0; }
-    html{ scroll-behavior:smooth; background:var(--bg); }
-    body{
-      min-height:100%; overflow-x:hidden; background:var(--bg); color:var(--paper);
-      font-family:var(--sans); font-weight:300; -webkit-font-smoothing:antialiased;
-    }
-    body::before{
-      content:''; position:fixed; inset:0; z-index:9998; pointer-events:none; opacity:.22;
-      background-image:
-        radial-gradient(circle at 18% 18%, rgba(255,255,255,.035) 0 1px, transparent 1.5px),
-        radial-gradient(circle at 73% 62%, rgba(255,255,255,.025) 0 1px, transparent 1.4px);
-      background-size:5px 5px, 7px 7px; mix-blend-mode:soft-light;
-    }
-    body.media-playing .hero::after{ animation-play-state:paused; }
-    a{ color:inherit; text-decoration:none; }
-    button{ font:inherit; }
-    img,video{ max-width:100%; }
-    ::selection{ background:var(--red); color:#fff; }
-
-    .skip-link{
-      position:fixed; left:18px; top:-80px; z-index:10001; padding:12px 18px;
-      background:var(--paper); color:var(--bg); border-radius:99px; transition:top .2s;
-    }
-    .skip-link:focus{ top:18px; }
-    :focus-visible{ outline:2px solid var(--red); outline-offset:4px; }
-
-    .scroll-progress{
-      position:fixed; top:0; left:0; right:0; z-index:1000; height:2px;
-      background:var(--red); transform:scaleX(0); transform-origin:left center;
-      will-change:transform;
-    }
-
-    .site-nav{
-      position:fixed; z-index:900; top:18px; left:50%; width:min(1180px,calc(100% - 34px));
-      transform:translateX(-50%); display:flex; align-items:center; justify-content:space-between;
-      padding:11px 12px 11px 18px; border:1px solid transparent; border-radius:999px;
-      transition:background .35s,border-color .35s,box-shadow .35s;
-    }
-    .site-nav.scrolled{
-      background:rgba(9,9,11,.62); border-color:var(--line);
-      -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
-      box-shadow:0 16px 50px rgba(0,0,0,.28);
-    }
-    .nav-brand{ display:flex; align-items:center; gap:13px; }
-    .pr-mark{
-      position:relative; display:inline-flex; align-items:center; font-family:var(--serif);
-      font-weight:600; letter-spacing:-.18em; line-height:1; color:var(--paper);
-    }
-    .pr-mark .r{ color:var(--red); font-style:italic; transform:translateY(.04em); }
-    .nav-mark{ font-size:29px; width:43px; }
-    .nav-name{ font-family:var(--mono); font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:rgba(242,239,234,.72); }
-    .nav-links{ display:flex; align-items:center; gap:27px; }
-    .nav-links a{
-      position:relative; font-family:var(--mono); font-size:9px; letter-spacing:.14em;
-      text-transform:uppercase; color:rgba(242,239,234,.7); transition:color .25s;
-    }
-    .nav-links a:not(.nav-cta)::after{
-      content:''; position:absolute; left:0; right:100%; bottom:-6px; height:1px;
-      background:var(--red); transition:right .25s;
-    }
-    .nav-links a:hover{ color:var(--paper); }
-    .nav-links a:hover::after{ right:0; }
-    .nav-cta{
-      padding:11px 17px; border:1px solid rgba(255,255,255,.18); border-radius:999px;
-      background:rgba(255,255,255,.055); color:var(--paper)!important;
-    }
-    .nav-cta:hover{ background:var(--paper); color:var(--bg)!important; }
-
-    .hero{
-      position:relative; isolation:isolate; min-height:100svh; overflow:hidden;
-      display:flex; align-items:flex-end; padding:150px 5vw 54px;
-    }
-    .hero-media{
-      position:absolute; inset:-5%; z-index:-4; background:url('media/castle-hero.png') center 58%/cover no-repeat;
-      transform:scale(1.04); will-change:transform;
-    }
-    .hero::before{
-      content:''; position:absolute; inset:0; z-index:-3;
-      background:
-        linear-gradient(180deg,rgba(5,5,6,.26) 0%,rgba(5,5,6,.22) 35%,rgba(5,5,6,.9) 91%,var(--bg) 100%),
-        linear-gradient(90deg,rgba(5,5,6,.84) 0%,rgba(5,5,6,.22) 52%,rgba(5,5,6,.55) 100%);
-    }
-    .hero::after{
-      content:''; position:absolute; z-index:-2; width:min(52vw,720px); aspect-ratio:1;
-      left:44%; bottom:-28%; border-radius:50%; background:rgba(182,18,15,.18);
-      filter:blur(110px); animation:ambientPulse 7s ease-in-out infinite alternate;
-    }
-    @keyframes ambientPulse{ to{ transform:scale(1.14); opacity:.55; } }
-    .hero-grid{
-      width:min(1440px,100%); margin:0 auto; display:grid;
-      grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:52px;
-    }
-    .eyebrow{
-      font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
-      color:rgba(242,239,234,.62);
-    }
-    .hero-kicker{ display:flex; align-items:center; gap:14px; margin-bottom:28px; }
-    .hero-kicker::before{ content:''; width:36px; height:1px; background:var(--red); }
-    .hero-title{
-      display:flex; flex-direction:column; font-family:var(--serif); font-weight:500;
-      font-size:clamp(74px,13vw,190px); line-height:.72; letter-spacing:-.07em;
-      text-transform:uppercase;
-    }
-    .hero-title span:last-child{ margin-left:.43em; color:transparent; -webkit-text-stroke:1px rgba(242,239,234,.68); }
-    .hero-bottom{
-      margin-top:42px; padding-top:22px; border-top:1px solid var(--line);
-      display:grid; grid-template-columns:minmax(0,520px) auto; align-items:end; gap:35px;
-    }
-    .hero-lead{ font-size:clamp(17px,1.55vw,22px); line-height:1.55; color:rgba(242,239,234,.76); }
-    .hero-actions{ display:flex; align-items:center; gap:12px; }
-    .button{
-      min-height:48px; padding:0 20px; border-radius:999px; display:inline-flex;
-      align-items:center; justify-content:center; gap:10px; border:1px solid var(--line-strong);
-      font-family:var(--mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase;
-      transition:transform .25s,background .25s,color .25s,border-color .25s;
-    }
-    .button:hover{ transform:translateY(-3px); }
-    .button-primary{ background:var(--red); border-color:var(--red); color:white; }
-    .button-primary:hover{ background:#f13a34; }
-    .button-ghost:hover{ background:var(--paper); color:var(--bg); border-color:var(--paper); }
-    .hero-sigil{
-      width:clamp(150px,18vw,260px); aspect-ratio:1; border:1px solid var(--line);
-      border-radius:50%; display:grid; place-items:center; background:rgba(5,5,6,.28);
-      -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-      box-shadow:inset 0 0 80px rgba(255,255,255,.025),0 20px 70px rgba(0,0,0,.32);
-    }
-    .hero-sigil .pr-mark{ font-size:clamp(72px,10vw,142px); width:1.12em; }
-
-    .section{ position:relative; padding:clamp(90px,12vw,170px) 5vw; }
-    .section-inner{ width:min(1240px,100%); margin:0 auto; }
-    .section-head{
-      display:grid; grid-template-columns:150px minmax(0,1fr); gap:40px;
-      align-items:start; margin-bottom:clamp(60px,8vw,110px);
-    }
-    .section-index{ color:var(--red); }
-    .section-title{
-      max-width:900px; font-family:var(--serif); font-weight:400;
-      font-size:clamp(44px,7vw,92px); letter-spacing:-.045em; line-height:.98;
-    }
-    .section-title em{ color:var(--red); font-weight:400; }
-
-    .work{ background:var(--bg); }
-    .project-list{ display:flex; flex-direction:column; gap:clamp(80px,12vw,170px); }
-    .project{
-      display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,420px);
-      gap:clamp(46px,8vw,120px); align-items:center;
-    }
-    .project.reverse{ grid-template-columns:minmax(280px,420px) minmax(0,1fr); }
-    .project.reverse .project-media{ order:-1; }
-    .project-number{ font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--red); margin-bottom:24px; }
-    .project-label{
-      display:inline-flex; align-items:center; gap:9px; margin-bottom:19px; padding:8px 11px;
-      border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.035);
-      font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:rgba(242,239,234,.64);
-    }
-    .project-label::before{ content:''; width:5px; height:5px; border-radius:50%; background:var(--red); box-shadow:0 0 13px var(--red); }
-    .project-title{ font-family:var(--serif); font-size:clamp(42px,5.6vw,76px); line-height:1; letter-spacing:-.04em; font-weight:500; }
-    .project-copy{ margin-top:25px; max-width:590px; color:var(--muted); font-size:16px; line-height:1.7; }
-    .project-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:29px; }
-    .project-tags span{
-      padding:8px 11px; border-bottom:1px solid var(--line-strong);
-      font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:rgba(242,239,234,.68);
-    }
-    .project-media{ position:relative; width:min(100%,390px); justify-self:center; }
-    .project-media::before{
-      content:''; position:absolute; inset:22px -22px -22px 22px; z-index:0;
-      border:1px solid rgba(223,36,31,.28); border-radius:30px;
-    }
-    .video-shell{
-      position:relative; z-index:1; aspect-ratio:9/16; overflow:hidden; border-radius:26px;
-      background:#09090a; border:1px solid var(--line); box-shadow:0 35px 100px rgba(0,0,0,.48);
-    }
-    .project-video{ display:block; width:100%; height:100%; object-fit:cover; background:#080809; }
-    .video-cover{
-      position:absolute; inset:0; display:flex; align-items:flex-end; padding:20px;
-      background:linear-gradient(to top,rgba(3,3,4,.86),transparent 54%);
-      transition:opacity .2s,visibility 0s;
-    }
-    .video-shell.playing .video-cover{ opacity:0; visibility:hidden; pointer-events:none; transition:opacity .2s,visibility 0s .2s; }
-    .video-play{
-      width:100%; padding:9px 13px 9px 9px; border:1px solid rgba(255,255,255,.22);
-      border-radius:999px; color:white; background:rgba(7,7,8,.82); cursor:pointer;
-      display:flex; align-items:center; gap:12px; text-align:left;
-      transition:background .2s,border-color .2s,transform .2s;
-    }
-    .video-play:hover{ background:rgba(20,20,22,.96); border-color:rgba(255,255,255,.5); transform:translateY(-2px); }
-    .video-play:disabled{ cursor:wait; opacity:.7; transform:none; }
-    .play-icon{ width:41px; height:41px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%; background:var(--red); font-size:12px; padding-left:2px; }
-    .play-copy{ display:flex; flex-direction:column; gap:3px; font-family:var(--mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
-    .play-copy small{ font-size:8px; color:rgba(255,255,255,.52); }
-    .project-disclaimer{
-      margin-top:27px; padding:17px 18px; border-left:1px solid var(--red);
-      background:linear-gradient(90deg,rgba(223,36,31,.08),transparent);
-      color:rgba(242,239,234,.54); font-size:12px; line-height:1.6;
-    }
-
-    .manifesto{
-      min-height:86svh; display:grid; place-items:center; overflow:hidden;
-      border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-      background:
-        radial-gradient(circle at 72% 48%,rgba(140,11,9,.3),transparent 34%),
-        linear-gradient(145deg,#080809,#030304 70%);
-    }
-    .manifesto-inner{ width:min(1120px,90vw); position:relative; }
-    .manifesto-mark{
-      position:absolute; right:-.02em; top:50%; transform:translateY(-50%); z-index:0;
-      font-size:clamp(190px,34vw,520px)!important; opacity:.035;
-    }
-    .manifesto blockquote{
-      position:relative; z-index:1; max-width:970px; font-family:var(--serif);
-      font-size:clamp(48px,8vw,108px); line-height:.98; letter-spacing:-.05em;
-    }
-    .manifesto blockquote em{ color:var(--red); }
-    .manifesto cite{ display:block; margin-top:35px; font-style:normal; color:var(--muted); }
-
-    .about{
-      background:
-        linear-gradient(180deg,rgba(255,255,255,.015),transparent 34%),
-        var(--bg-soft);
-    }
-    .about-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,.7fr); gap:clamp(55px,9vw,130px); align-items:start; }
-    .about-copy h2{ font-family:var(--serif); font-size:clamp(50px,7.3vw,96px); line-height:.95; letter-spacing:-.05em; font-weight:500; }
-    .about-copy h2 em{ color:var(--red); }
-    .about-copy p{ max-width:650px; margin-top:30px; color:var(--muted); font-size:17px; line-height:1.75; }
-    .about-card{
-      position:relative; overflow:hidden; padding:33px; border:1px solid var(--line);
-      border-radius:26px; background:rgba(255,255,255,.035);
-      -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
-    }
-    .about-card::after{ content:''; position:absolute; width:170px; height:170px; right:-75px; bottom:-85px; border-radius:50%; background:var(--red); filter:blur(70px); opacity:.22; }
-    .about-card .pr-mark{ font-size:75px; width:1.13em; margin:35px 0 54px; }
-    .about-card-row{ display:flex; justify-content:space-between; gap:20px; padding:14px 0; border-top:1px solid var(--line); font-family:var(--mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
-    .about-card-row span:last-child{ color:var(--muted); text-align:right; }
-
-    .process{ background:var(--bg); }
-    .process-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
-    .process-card{
-      min-height:310px; padding:29px; display:flex; flex-direction:column; justify-content:space-between;
-      border:1px solid var(--line); border-radius:22px; background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
-      transition:transform .35s,border-color .35s,background .35s;
-    }
-    .process-card:hover{ transform:translateY(-7px); border-color:rgba(223,36,31,.48); background:linear-gradient(145deg,rgba(223,36,31,.09),rgba(255,255,255,.015)); }
-    .process-card .num{ font-family:var(--mono); font-size:10px; color:var(--red); }
-    .process-card h3{ font-family:var(--serif); font-size:37px; font-weight:500; letter-spacing:-.035em; }
-    .process-card p{ margin-top:13px; color:var(--muted); line-height:1.65; font-size:14px; }
-
-    .contact{
-      position:relative; overflow:hidden; min-height:90svh; display:grid; place-items:center;
-      padding:120px 5vw 70px; border-top:1px solid var(--line);
-      background:radial-gradient(circle at 50% 72%,rgba(158,14,11,.28),transparent 38%),#030304;
-      text-align:center;
-    }
-    .contact::before{
-      content:'PR'; position:absolute; left:50%; top:48%; transform:translate(-50%,-50%);
-      font-family:var(--serif); font-size:min(52vw,760px); letter-spacing:-.18em;
-      color:rgba(255,255,255,.025); pointer-events:none;
-    }
-    .contact-inner{ position:relative; z-index:1; max-width:1050px; }
-    .contact h2{ margin-top:25px; font-family:var(--serif); font-size:clamp(60px,11vw,158px); line-height:.82; letter-spacing:-.065em; font-weight:500; }
-    .contact h2 em{ color:var(--red); }
-    .contact p{ max-width:590px; margin:35px auto; color:var(--muted); font-size:16px; line-height:1.65; }
-    .contact-link{
-      display:inline-flex; align-items:center; gap:14px; padding:17px 24px;
-      border:1px solid var(--line-strong); border-radius:999px; background:rgba(255,255,255,.035);
-      font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
-      transition:background .25s,color .25s,transform .25s;
-    }
-    .contact-link::after{ content:'↗'; color:var(--red); font-size:15px; }
-    .contact-link:hover{ background:var(--paper); color:var(--bg); transform:translateY(-4px); }
-    footer{
-      position:absolute; bottom:24px; left:5vw; right:5vw; display:flex; justify-content:space-between;
-      color:rgba(242,239,234,.36); font-family:var(--mono); font-size:8px; letter-spacing:.12em; text-transform:uppercase;
-    }
-
-    .reveal{ opacity:0; transform:translateY(34px); transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1); }
-    .reveal.in-view{ opacity:1; transform:none; }
-    .delay-1{ transition-delay:.08s; }
-    .delay-2{ transition-delay:.16s; }
-
-    .cursor-dot,.cursor-ring{ display:none; }
-    @media (hover:hover) and (pointer:fine){
-      body,.site-nav a,.button,.video-play,.contact-link{ cursor:none; }
-      .cursor-dot,.cursor-ring{ display:block; position:fixed; top:0; left:0; z-index:10000; pointer-events:none; border-radius:50%; opacity:0; }
-      .cursor-dot{ width:6px; height:6px; margin:-3px 0 0 -3px; background:var(--red); }
-      .cursor-ring{ width:34px; height:34px; margin:-17px 0 0 -17px; border:1px solid rgba(242,239,234,.58); transition:width .2s,height .2s,margin .2s,border-color .2s,background .2s,opacity .2s; }
-      .cursor-ring.active{ width:54px; height:54px; margin:-27px 0 0 -27px; border-color:var(--red); background:rgba(223,36,31,.08); }
-      .cursor-dot.visible,.cursor-ring.visible{ opacity:1; }
-    }
-
-    @media (max-width:900px){
-      .hero-grid{ grid-template-columns:1fr; }
-      .hero-sigil{ display:none; }
-      .hero-bottom{ grid-template-columns:1fr; }
-      .hero-actions{ justify-content:flex-start; flex-wrap:wrap; }
-      .section-head{ grid-template-columns:1fr; gap:18px; }
-      .project,.project.reverse{ grid-template-columns:1fr; }
-      .project.reverse .project-media{ order:initial; }
-      .project-media{ width:min(100%,350px); margin-top:10px; }
-      .about-grid{ grid-template-columns:1fr; }
-      .process-grid{ grid-template-columns:1fr; }
-      .process-card{ min-height:230px; }
-    }
-
-    @media (max-width:640px){
-      .site-nav{ top:10px; width:calc(100% - 20px); }
-      .nav-name{ display:none; }
-      .nav-links{ gap:13px; }
-      .nav-links a{ display:none; }
-      .nav-links .nav-cta{ display:inline-flex; }
-      .hero{ padding:130px 22px 42px; }
-      .hero-title{ font-size:clamp(70px,26vw,112px); line-height:.76; }
-      .hero-title span:last-child{ margin-left:.12em; }
-      .hero-bottom{ margin-top:34px; }
-      .hero-actions{ align-items:stretch; flex-direction:column; }
-      .button{ width:100%; }
-      .section{ padding-left:22px; padding-right:22px; }
-      .project-media::before{ inset:12px -12px -12px 12px; }
-      .contact{ padding-left:22px; padding-right:22px; }
-      footer{ flex-direction:column; align-items:center; gap:8px; }
-    }
-
-    @media (prefers-reduced-motion:reduce){
-      html{ scroll-behavior:auto; }
-      *,*::before,*::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; }
-      .reveal{ opacity:1; transform:none; transition:none; }
-      .hero-media{ transform:none!important; }
-      .cursor-dot,.cursor-ring{ display:none!important; }
-      body{ cursor:auto!important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pedro Ryan — Editor de Vídeo</title>
+<meta name="description" content="Pedro Ryan edita vídeos curtos com ritmo, intenção e uma história que prende do primeiro ao último frame.">
+<meta name="theme-color" content="#050506">
+<link rel="canonical" href="https://humanovskyz.github.io/Portfolio_ed/">
+<link rel="alternate" hreflang="pt-BR" href="https://humanovskyz.github.io/Portfolio_ed/">
+<link rel="alternate" hreflang="en" href="https://humanovskyz.github.io/Portfolio_ed/en/">
+<link rel="alternate" hreflang="x-default" href="https://humanovskyz.github.io/Portfolio_ed/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Pedro Ryan — Editor de Vídeo">
+<meta property="og:description" content="Pedro Ryan edita vídeos curtos com ritmo, intenção e uma história que prende do primeiro ao último frame.">
+<meta property="og:url" content="https://humanovskyz.github.io/Portfolio_ed/">
+<meta property="og:image" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pedro Ryan — Editor de Vídeo">
+<meta name="twitter:description" content="Pedro Ryan edita vídeos curtos com ritmo, intenção e uma história que prende do primeiro ao último frame.">
+<meta name="twitter:image" content="https://humanovskyz.github.io/Portfolio_ed/media/social-preview.png">
+<link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="media/favicon-192.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
+<body class="is-loading">
+<a class="skip-link" href="#trabalhos">Pular para os trabalhos</a>
+<div class="progress"></div>
+<div class="cursor-dot"></div><div class="cursor-ring"><span></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<body>
-  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="loader" aria-hidden="true">
+  <div class="loader-panel loader-top"></div><div class="loader-panel loader-bot"></div>
+  <div class="loader-bar"></div>
+  <div class="loader-ui"><div class="loader-mark"><div class="loader-count">00</div></div></div>
+  <div class="loader-label mono">Pedro Ryan — Editor de vídeo</div>
+  <div class="loader-label-r mono">2026</div>
+</div>
 
-  <nav class="site-nav" id="siteNav" aria-label="Navegação principal">
-    <a class="nav-brand" href="#top" aria-label="Pedro Ryan — início">
-      <span class="pr-mark nav-mark" aria-hidden="true"><span>P</span><span class="r">R</span></span>
-      <span class="nav-name">Pedro Ryan<br>Video editor</span>
-    </a>
-    <div class="nav-links">
-      <a href="#trabalhos">Trabalhos</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#processo">Processo</a>
-      <a class="nav-cta" href="#contato">Contato</a>
+<header class="nav">
+  <a class="nav-brand" href="#top" data-nav aria-label="Pedro Ryan">
+    <span class="pr-mark"><span>P</span><span class="r">R</span></span>
+    <span class="nav-name">Pedro Ryan<br>Editor de vídeo</span>
+  </a>
+  <div class="nav-mid"><span><i></i>Disponível para novos projetos</span></div>
+  <button class="menu-btn" type="button" aria-label="Menu"><span class="menu-dots"><i></i><i></i><i></i></span></button>
+</header>
+
+<nav class="menu" aria-label="Menu">
+  <ul class="menu-list">
+    <li><a href="#trabalhos" data-nav><small>01</small>Trabalhos</a></li>
+    <li><a href="#sobre" data-nav><small>02</small>Sobre</a></li>
+    <li><a href="#processo" data-nav><small>03</small>Processo</a></li>
+    <li><a href="#contato" data-nav><small>04</small>Contato</a></li>
+  </ul>
+  <div class="menu-foot"><a href="https://www.instagram.com/pedrofr_editor/" target="_blank" rel="noopener">Instagram</a><a href="en/">English</a></div>
+</nav>
+
+<main id="top">
+<section class="hero" aria-label="Pedro Ryan">
+  <div class="hero-sticky">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="hero-flood"></div>
+    <div class="hero-vignette"></div>
+    <div class="hud" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><span class="hud-rec"><b></b>REC</span><span class="hud-fmt">9:16 · 30FPS · F<span id="hud-t">00</span></span></div>
+    <div class="hero-content">
+      <h1 class="hero-title"><span class="l1">PEDRO</span><span class="l2">RYAN</span></h1>
+      <div class="hero-bottom">
+        <p class="hero-lead">Vídeos curtos com ritmo, intenção e uma história que prende do primeiro ao último frame.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#trabalhos" data-nav>Ver trabalhos</a>
+          <a class="button button-ghost" href="#contato" data-nav>Iniciar projeto</a>
+        </div>
+        <div class="hero-hint mono"><span>Role</span><span class="line"></span></div>
+      </div>
     </div>
-  </nav>
+  </div>
+</section>
 
-  <header class="hero" id="top">
-    <div class="hero-media" id="heroMedia" aria-hidden="true"></div>
-    <div class="hero-grid">
-      <div>
-        <p class="eyebrow hero-kicker reveal">Editor de vídeo / Brasil</p>
-        <h1 class="hero-title reveal delay-1"><span>Pedro</span><span>Ryan</span></h1>
-        <div class="hero-bottom reveal delay-2">
-          <p class="hero-lead">Vídeos curtos com ritmo, intenção e uma história que prende do primeiro ao último frame.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#trabalhos">Ver trabalhos <span aria-hidden="true">↓</span></a>
-            <a class="button button-ghost" href="#contato">Iniciar projeto</a>
-          </div>
-        </div>
+<section class="marquee" aria-hidden="true">
+  <div class="marquee-row"><div class="marquee-item">Ritmo <span class="star"></span> <em>Intenção</em> <span class="star"></span> História <span class="star"></span></div><div class="marquee-item">Ritmo <span class="star"></span> <em>Intenção</em> <span class="star"></span> História <span class="star"></span></div></div>
+  <div class="marquee-row outline"><div class="marquee-item">Corte <span class="star"></span> Som <span class="star"></span> Legenda <span class="star"></span> Cor <span class="star"></span></div><div class="marquee-item">Corte <span class="star"></span> Som <span class="star"></span> Legenda <span class="star"></span> Cor <span class="star"></span></div></div>
+</section>
+
+<section class="statement" id="manifesto-top">
+  <div class="statement-inner">
+    <div class="eyebrow mono">Pedro Ryan — 2026</div>
+    <p class="statement-text">Eu edito <span class="pill pill-red"></span> vídeos curtos <span class="pill pill-film"></span> com ritmo, <em>intenção</em> e <span class="pill pill-wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span> uma história que prende do primeiro ao último frame.</p>
+  </div>
+</section>
+
+<section class="work" id="trabalhos" aria-label="Trabalhos">
+  <div class="work-pin">
+    <div class="work-track" data-slot="Vaga reservada" data-note="Novo vídeo em breve" data-soon="Em breve" data-play="Assistir" data-toast="Esta vaga está reservada para um projeto novo.">
+      <div class="work-intro">
+        <div class="eyebrow mono">Trabalhos</div>
+        <h2 class="work-title">Edições curtas feitas para <em>prender</em> a atenção.</h2>
+        <p class="work-sub">Seleção em atualização. Novos projetos entram aqui em breve.</p>
       </div>
-      <div class="hero-sigil reveal delay-2" aria-hidden="true">
-        <span class="pr-mark"><span>P</span><span class="r">R</span></span>
-      </div>
+      <div class="work-end"><p>Seu vídeo <em>pode</em> ser o próximo.</p><span class="mono">Role para continuar →</span></div>
     </div>
-  </header>
+    <div class="work-hud mono"><span><b id="work-count">01</b> / 06</span><div class="work-bar"><i></i></div><span>Role →</span></div>
+  </div>
+</section>
 
-  <main id="conteudo">
-    <section class="section work" id="trabalhos">
-      <div class="section-inner">
-        <header class="section-head">
-          <p class="eyebrow section-index reveal">01 / Trabalhos</p>
-          <h2 class="section-title reveal delay-1">Edições curtas feitas para <em>prender a atenção.</em></h2>
-        </header>
+<section class="manifesto" aria-label="Manifesto">
+  <div class="badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#cp">Ritmo • Clareza • Intenção • </textPath></text></svg></div>
+  <div class="manifesto-inner">
+    <span class="mline" data-text="Não é sobre">Não é sobre</span>
+    <span class="mline in" data-text="adicionar efeitos.">adicionar efeitos.</span>
+    <span class="mline red" data-text="É sobre saber">É sobre saber</span>
+    <span class="mline red in" data-text="o que deixar.">o que deixar.</span>
+    <cite class="mono">Ritmo / clareza / intenção</cite>
+  </div>
+</section>
 
-        <div class="project-list">
-          <article class="project">
-            <div class="project-info reveal">
-              <p class="project-number">PR — 001</p>
-              <span class="project-label">Edição autoral</span>
-              <h3 class="project-title">Motivação em movimento</h3>
-              <p class="project-copy">Uma fala transformada em vídeo curto com cortes, imagens de apoio e legendas no ritmo da mensagem.</p>
-              <div class="project-tags" aria-label="Características do projeto">
-                <span>Vídeo curto</span><span>Legendas</span><span>Ritmo</span>
-              </div>
-              <p class="project-disclaimer">Estudo de edição independente. O crédito é pela edição, não pela fala ou pelas imagens originais.</p>
-            </div>
+<section class="process" id="processo">
+  <div class="process-inner">
+    <div class="section-head"><div class="eyebrow mono">Processo</div><h2 class="section-title" data-split="words">Simples por fora. <em>Preciso</em> por dentro.</h2></div>
+    <div class="pstack">
+      <article class="pcard" style="--i:0"><div class="pcard-info"><div><div class="pcard-num">01 / 03</div></div><div><h3>Direção</h3><p>Objetivo, público, referência e sensação definidos antes do primeiro corte.</p></div></div>
+        <div class="pcard-vis" aria-hidden="true"><div class="sb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></article>
+      <article class="pcard" style="--i:1"><div class="pcard-info"><div><div class="pcard-num">02 / 03</div></div><div><h3>Construção</h3><p>Seleção, estrutura, ritmo, legendas e desenho de som trabalhando juntos.</p></div></div>
+        <div class="pcard-vis" aria-hidden="true"><div class="tl"><div class="tl-row a"><i style="left:4%;width:22%"></i><i style="left:30%;width:34%"></i><i style="left:68%;width:26%"></i></div><div class="tl-row"><i style="left:0;width:40%"></i><i style="left:44%;width:50%"></i></div><div class="tl-row w"><i style="left:2%;right:2%"></i></div><div class="tl-row"><i style="left:12%;width:30%"></i><i style="left:58%;width:30%"></i></div><span class="tl-head"></span></div></div></article>
+      <article class="pcard" style="--i:2"><div class="pcard-info"><div><div class="pcard-num">03 / 03</div></div><div><h3>Acabamento</h3><p>Revisão, ajustes e entrega pronta para o formato em que será publicada.</p></div></div>
+        <div class="pcard-vis" aria-hidden="true"><div class="fin"><div class="fin-ring"></div><div class="fin-inner">P<em>R</em></div><div class="fin-bars"><i></i><i></i><i></i><i></i></div></div></div></article>
+    </div>
+  </div>
+</section>
 
-            <div class="project-media reveal delay-1">
-              <div class="video-shell">
-                <video class="project-video" src="media/moti1.mp4" poster="media/moti1-poster.svg" playsinline preload="none" width="540" height="960" aria-label="Vídeo motivacional editado por Pedro Ryan"></video>
-                <div class="video-cover">
-                  <button class="video-play" type="button" aria-label="Assistir à edição motivacional">
-                    <span class="play-icon" aria-hidden="true">▶</span>
-                    <span class="play-copy"><small>Projeto 01</small><span>Assistir ao vídeo</span></span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="project reverse">
-            <div class="project-info reveal">
-              <p class="project-number">PR — 002</p>
-              <span class="project-label">Edição autoral</span>
-              <h3 class="project-title">Continue em frente</h3>
-              <p class="project-copy">Um discurso condensado em uma peça vertical direta, com tipografia, ritmo e imagens que acompanham a fala.</p>
-              <div class="project-tags" aria-label="Características do projeto">
-                <span>Vídeo curto</span><span>Tipografia</span><span>Storytelling</span>
-              </div>
-              <p class="project-disclaimer">Estudo de edição independente. O crédito é pela edição, não pela fala ou pelas imagens originais.</p>
-            </div>
-
-            <div class="project-media reveal delay-1">
-              <div class="video-shell">
-                <video class="project-video" src="media/moti2.mp4" poster="media/moti2-poster.svg" playsinline preload="none" width="540" height="960" aria-label="Segundo vídeo motivacional editado por Pedro Ryan"></video>
-                <div class="video-cover">
-                  <button class="video-play" type="button" aria-label="Assistir ao segundo vídeo motivacional">
-                    <span class="play-icon" aria-hidden="true">▶</span>
-                    <span class="play-copy"><small>Projeto 02</small><span>Assistir ao vídeo</span></span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="project">
-            <div class="project-info reveal">
-              <p class="project-number">PR — 003</p>
-              <span class="project-label">Amostra de edição</span>
-              <h3 class="project-title">Do original à edição</h3>
-              <p class="project-copy">Comparação entre o vídeo original, a versão editada e a timeline. Uma amostra do trabalho de enquadramento, legendas e construção visual por trás de um Short.</p>
-              <div class="project-tags" aria-label="Características do projeto">
-                <span>Antes e depois</span><span>Legendas</span><span>Processo</span>
-              </div>
-              <p class="project-disclaimer">Amostra criada para portfólio. O crédito é pela edição, não pelo vídeo original ou pela pessoa exibida.</p>
-            </div>
-
-            <div class="project-media reveal delay-1">
-              <div class="video-shell">
-                <video class="project-video" src="media/Instagram_1.mp4" poster="media/Instagram_1-poster.svg" playsinline preload="none" width="540" height="960" aria-label="Comparação entre vídeo original, edição e timeline"></video>
-                <div class="video-cover">
-                  <button class="video-play" type="button" aria-label="Assistir à amostra de edição">
-                    <span class="play-icon" aria-hidden="true">▶</span>
-                    <span class="play-copy"><small>Projeto 03</small><span>Assistir ao vídeo</span></span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
+<section class="about" id="sobre">
+  <div class="about-grid">
+    <div>
+      <div class="eyebrow mono">Sobre</div>
+      <h2 data-split="words">Pedro Ryan. Editor por <em>escolha.</em></h2>
+      <p class="about-text" data-reveal>Edito vídeos curtos com foco na mensagem, no ritmo e na experiência de quem assiste. Cada corte, legenda e escolha de som precisa ajudar a história a avançar.</p>
+    </div>
+    <div class="card3d"><div class="card3d-inner">
+      <div class="eyebrow mono">Ficha</div>
+      <span class="mono3d" aria-hidden="true"><span>P<i class="r">R</i></span><span>P<i class="r">R</i></span><span>P<i class="r">R</i></span><span>P<i class="r">R</i></span><span>P<i class="r">R</i></span></span>
+      <div class="card3d-rows">
+        <div class="card3d-row"><span>Foco</span><span>Vídeos curtos</span></div>
+        <div class="card3d-row"><span>Formatos</span><span>Reels / Shorts / TikTok</span></div>
+        <div class="card3d-row"><span>Base</span><span>Brasil</span></div>
       </div>
-    </section>
+    </div></div>
+  </div>
+</section>
 
-    <section class="section manifesto">
-      <div class="manifesto-inner">
-        <span class="pr-mark manifesto-mark" aria-hidden="true"><span>P</span><span class="r">R</span></span>
-        <blockquote class="reveal">Não é sobre adicionar efeitos. É sobre saber <em>o que deixar.</em></blockquote>
-        <cite class="eyebrow reveal delay-1">Ritmo / clareza / intenção</cite>
-      </div>
-    </section>
+<section class="contact" id="contato">
+  <div class="contact-inner">
+    <div class="eyebrow mono">Contato</div>
+    <div class="sentence" data-tpl="Oi Pedro! Sou {name} e quero um vídeo para {kind}, com prazo: {when}." data-anon="um cliente novo" data-copied="Mensagem copiada — abrindo o Instagram" data-manual="Abrindo o Instagram">
+      Oi Pedro, eu sou <input class="fld" id="f-name" type="text" placeholder="seu nome" aria-label="seu nome" autocomplete="off"> e quero um vídeo para
+      <select class="fld" id="f-kind" aria-label="Formato"><option>Reels</option><option>Shorts</option><option>TikTok</option><option>Outro</option></select>, com prazo
+      <span class="nw"><select class="fld" id="f-when" aria-label="Prazo"><option>sem pressa</option><option>nesta semana</option><option>urgente</option></select>.</span>
+    </div>
+    <div class="contact-actions">
+      <button class="button button-primary" id="send" type="button" data-href="https://www.instagram.com/pedrofr_editor/">Copiar e falar no Instagram</button>
+      <span class="contact-hint mono">A mensagem vai pronta para colar</span>
+    </div>
+    <div class="contact-big" aria-hidden="true">PEDRO <em>RYAN</em></div>
+  </div>
+</section>
+</main>
 
-    <section class="section about" id="sobre">
-      <div class="section-inner about-grid">
-        <div class="about-copy">
-          <p class="eyebrow section-index reveal">02 / Sobre</p>
-          <h2 class="reveal delay-1">Pedro Ryan.<br><em>Editor por escolha.</em></h2>
-          <p class="reveal delay-2">Edito vídeos curtos com foco na mensagem, no ritmo e na experiência de quem assiste. Cada corte, legenda e escolha de som precisa ajudar a história a avançar.</p>
-        </div>
-        <aside class="about-card reveal delay-1">
-          <p class="eyebrow">Identidade profissional</p>
-          <span class="pr-mark" aria-hidden="true"><span>P</span><span class="r">R</span></span>
-          <div class="about-card-row"><span>Foco</span><span>Vídeos curtos</span></div>
-          <div class="about-card-row"><span>Formatos</span><span>Reels / Shorts / TikTok</span></div>
-          <div class="about-card-row"><span>Base</span><span>Brasil</span></div>
-        </aside>
-      </div>
-    </section>
+<footer class="foot"><span>© 2026 Pedro Ryan</span><span>Editor de vídeo / Brasil</span><a href="https://www.instagram.com/pedrofr_editor/" target="_blank" rel="noopener">Instagram</a><a href="en/">English</a></footer>
 
-    <section class="section process" id="processo">
-      <div class="section-inner">
-        <header class="section-head">
-          <p class="eyebrow section-index reveal">03 / Processo</p>
-          <h2 class="section-title reveal delay-1">Simples por fora.<br><em>Preciso por dentro.</em></h2>
-        </header>
-        <div class="process-grid">
-          <article class="process-card reveal">
-            <span class="num">01</span>
-            <div><h3>Direção</h3><p>Objetivo, público, referência e sensação definidos antes do primeiro corte.</p></div>
-          </article>
-          <article class="process-card reveal delay-1">
-            <span class="num">02</span>
-            <div><h3>Construção</h3><p>Seleção, estrutura, ritmo, legendas e desenho de som trabalhando juntos.</p></div>
-          </article>
-          <article class="process-card reveal delay-2">
-            <span class="num">03</span>
-            <div><h3>Acabamento</h3><p>Revisão, ajustes e entrega pronta para o formato em que será publicada.</p></div>
-          </article>
-        </div>
-      </div>
-    </section>
+<div class="lightbox" role="dialog" aria-modal="true"><button class="lightbox-close" type="button">Fechar</button><video controls playsinline loop></video></div>
 
-    <section class="contact" id="contato">
-      <div class="contact-inner">
-        <p class="eyebrow reveal">Disponível para novos projetos</p>
-        <h2 class="reveal delay-1">Vamos criar algo que <em>fique.</em></h2>
-        <p class="reveal delay-2">Tem uma ideia ou material bruto? Me conte o que você quer comunicar e vamos transformá-lo em um vídeo curto.</p>
-        <a class="contact-link reveal delay-2" href="https://www.instagram.com/pedrofr_editor/" target="_blank" rel="noopener">Falar no Instagram</a>
-      </div>
-      <footer>
-        <span>© 2026 Pedro Ryan</span>
-        <span>Editor de vídeo / Brasil</span>
-      </footer>
-    </section>
-  </main>
-
-  <script>
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const scrollProgress = document.getElementById('scrollProgress');
-    const siteNav = document.getElementById('siteNav');
-    const heroMedia = document.getElementById('heroMedia');
-    let scrollQueued = false;
-
-    function updateScroll(){
-      const y = window.scrollY;
-      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      scrollProgress.style.transform = `scaleX(${Math.min(y / max, 1)})`;
-      siteNav.classList.toggle('scrolled', y > 28);
-      if (!reduceMotion && y < window.innerHeight * 1.25){
-        heroMedia.style.transform = `translate3d(0,${y * .1}px,0) scale(1.04)`;
-      }
-      scrollQueued = false;
-    }
-
-    window.addEventListener('scroll', () => {
-      if (!scrollQueued){
-        requestAnimationFrame(updateScroll);
-        scrollQueued = true;
-      }
-    }, { passive:true });
-    updateScroll();
-
-    const revealEls = document.querySelectorAll('.reveal');
-    if (!reduceMotion && 'IntersectionObserver' in window){
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting){
-            entry.target.classList.add('in-view');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold:.14, rootMargin:'0px 0px -5% 0px' });
-      revealEls.forEach(el => observer.observe(el));
-    } else {
-      revealEls.forEach(el => el.classList.add('in-view'));
-    }
-
-    const videoShells = document.querySelectorAll('.video-shell');
-    videoShells.forEach(shell => {
-      const video = shell.querySelector('video');
-      const button = shell.querySelector('.video-play');
-      const label = button.querySelector('.play-copy span:last-child');
-      const originalLabel = label.textContent;
-
-      button.addEventListener('click', async () => {
-        videoShells.forEach(otherShell => {
-          const otherVideo = otherShell.querySelector('video');
-          if (otherVideo !== video && !otherVideo.paused) otherVideo.pause();
-        });
-        button.disabled = true;
-        label.textContent = 'Carregando…';
-        video.controls = true;
-        try {
-          await video.play();
-        } catch (_) {
-          button.disabled = false;
-          label.textContent = originalLabel;
-          video.controls = false;
-        }
-      });
-
-      video.addEventListener('playing', () => {
-        button.disabled = false;
-        label.textContent = originalLabel;
-        shell.classList.add('playing');
-        document.body.classList.add('media-playing');
-      });
-      video.addEventListener('pause', () => {
-        document.body.classList.remove('media-playing');
-      });
-      video.addEventListener('ended', () => {
-        video.controls = false;
-        video.currentTime = 0;
-        shell.classList.remove('playing');
-        document.body.classList.remove('media-playing');
-      });
-    });
-
-    const cursorDot = document.getElementById('cursorDot');
-    const cursorRing = document.getElementById('cursorRing');
-    if (window.matchMedia('(hover:hover) and (pointer:fine)').matches && !reduceMotion){
-      let targetX = innerWidth / 2, targetY = innerHeight / 2;
-      let ringX = targetX, ringY = targetY;
-      const interactive = 'a,button,video';
-
-      window.addEventListener('pointermove', event => {
-        targetX = event.clientX;
-        targetY = event.clientY;
-        cursorDot.style.transform = `translate3d(${targetX}px,${targetY}px,0)`;
-        cursorDot.classList.add('visible');
-        cursorRing.classList.add('visible');
-        cursorRing.classList.toggle('active', Boolean(event.target.closest(interactive)));
-      }, { passive:true });
-      document.addEventListener('mouseleave', () => {
-        cursorDot.classList.remove('visible');
-        cursorRing.classList.remove('visible');
-      });
-      function animateCursor(){
-        ringX += (targetX - ringX) * .18;
-        ringY += (targetY - ringY) * .18;
-        cursorRing.style.transform = `translate3d(${ringX}px,${ringY}px,0)`;
-        requestAnimationFrame(animateCursor);
-      }
-      requestAnimationFrame(animateCursor);
-    }
-  </script>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+<noscript><style>[data-split],[data-reveal]{visibility:visible!important;opacity:1!important;transform:none!important}.loader{display:none}body.is-loading{overflow:auto}</style></noscript>
 </body>
 </html>
