@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="../css/style.css?v=3">
 <script type="importmap">{"imports":{"three":"./../js/vendor/three.module.min.js"}}</script>
 </head>
-<body class="is-loading">
+<body class="is-loading" data-lite-hint="Running slow? Try Lite mode at the top of the page.">
 <a class="skip-link" href="#trabalhos">Skip to work</a>
 <div class="progress"></div>
 <div class="cursor-dot"></div><div class="cursor-ring"><span></span></div>
@@ -52,18 +52,19 @@
     <span class="pr-mark"><span>P</span><span class="r">R</span></span>
     <span class="nav-name">Pedro Ryan<br>Video Editor</span>
   </a>
-  <div class="nav-mid"><span><i></i>Available for new projects</span></div>
+  <div class="nav-mid"><span><i></i>Available for new projects</span><button class="lite-toggle" type="button" data-lite data-on="Lite mode ✓" data-off="Lite mode">Lite mode</button></div>
   <button class="menu-btn" type="button" aria-label="Menu"><span class="menu-dots"><i></i><i></i><i></i></span></button>
 </header>
 
 <nav class="menu" aria-label="Menu">
   <ul class="menu-list">
     <li><a href="#trabalhos" data-nav><small>01</small>Work</a></li>
-    <li><a href="#sobre" data-nav><small>02</small>About</a></li>
-    <li><a href="#processo" data-nav><small>03</small>Process</a></li>
-    <li><a href="#contato" data-nav><small>04</small>Contact</a></li>
+    <li><a href="#processo" data-nav><small>02</small>Process</a></li>
+    <li><a href="#servicos" data-nav><small>03</small>Services</a></li>
+    <li><a href="#sobre" data-nav><small>04</small>About</a></li>
+    <li><a href="#contato" data-nav><small>05</small>Contact</a></li>
   </ul>
-  <div class="menu-foot"><a href="https://www.instagram.com/pedrofr_editor/" target="_blank" rel="noopener">Instagram</a><a href="../">Português</a></div>
+  <div class="menu-foot"><a href="https://www.instagram.com/pedrofr_editor/" target="_blank" rel="noopener">Instagram</a><button class="lite-toggle" type="button" data-lite data-on="Lite mode ✓" data-off="Lite mode">Lite mode</button><a href="../">Português</a></div>
 </nav>
 
 <main id="top">
@@ -77,7 +78,7 @@
       <h1 class="hero-title"><span class="l1">PEDRO</span><span class="l2">RYAN</span></h1>
       <div class="hero-bottom">
         <p class="hero-lead">Short-form videos with rhythm, intention, and a story that holds attention from first frame to last.</p>
-        <div class="hero-actions">
+        <div class="hero-actions" data-reel="Watch reel">
           <a class="button button-primary" href="#trabalhos" data-nav>View work</a>
           <a class="button button-ghost" href="#contato" data-nav>Start a project</a>
         </div>
@@ -113,6 +114,21 @@
   </div>
 </section>
 
+<section class="ba" id="antes-depois">
+  <div class="ba-inner">
+    <div class="section-head"><div class="eyebrow mono">Before × After</div><h2 class="section-title" data-split="words">From raw <em>to final.</em></h2></div>
+    <div class="ba-stage" id="ba" data-hint="Drag the needle">
+      <video class="ba-v ba-raw" muted loop playsinline preload="metadata" src="../media/raw-1.mp4"></video>
+      <video class="ba-v ba-fin" muted loop playsinline preload="metadata" poster="../media/higherprice.jpg" src="../media/higherprice.mp4"></video>
+      <span class="ba-tag ba-t1 mono">Raw</span><span class="ba-tag ba-t2 mono">Edited</span>
+      <div class="ba-needle" aria-hidden="true"><i class="ba-line"></i><i class="ba-knob"></i></div>
+      <input class="ba-range" type="range" min="0" max="100" value="50" step="0.1" aria-label="Drag the needle">
+      <div class="ba-hint mono">Drag the needle</div>
+    </div>
+    <p class="ba-note mono">Same video, same take: raw footage on the left, after the edit on the right.</p>
+  </div>
+</section>
+
 <section class="manifesto" aria-label="Manifesto">
   <div class="badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#cp">Rhythm • Clarity • Intention • </textPath></text></svg></div>
   <div class="manifesto-inner">
@@ -138,6 +154,34 @@
   </div>
 </section>
 
+<section class="services" id="servicos">
+  <div class="services-inner">
+    <div class="section-head"><div class="eyebrow mono">Services</div><h2 class="section-title" data-split="words">What I <em>do.</em></h2></div>
+    <div class="svc-grid">
+      <article class="svc"><div class="svc-in">
+        <div class="svc-top mono"><span>01</span><span>Reels / Shorts / TikTok</span></div>
+        <h3>Short-form video</h3><p class="svc-d">Reels, Shorts and TikToks edited with rhythm, captions and sound built to hold attention from first frame to last.</p>
+        <div class="svc-price"><b>On request</b></div>
+        <p class="svc-note mono">Price depends on the length and complexity of each video.</p>
+        <a class="button button-primary" href="#contato" data-nav>Request a quote</a>
+      </div></article>
+      <article class="svc svc-wide"><div class="svc-in">
+        <div class="svc-top mono"><span>02</span><span>YouTube</span></div>
+        <div class="svc-long">
+          <div class="svc-long-txt">
+            <h3>Long-form video</h3><p class="svc-d">I also edit long-form videos for YouTube, with the same care for rhythm and story.</p>
+            <div class="svc-price"><b>On request</b></div>
+            <p class="svc-note mono">Every project gets its own quote.</p>
+            <a class="button button-ghost" href="#contato" data-nav>Request a quote</a>
+          </div>
+          <div id="long-list" class="long-list" data-slot="Reserved slot" data-note="Long-form video coming soon" data-soon="Coming soon" data-play="Watch" data-toast="This slot is reserved for a new project."></div>
+        </div>
+      </div></article>
+    </div>
+    <div class="tools"><span class="mono">Tools</span><b class="tool"><img class="ti" src="../media/tool-pr.png" alt="" width="40" height="40">Premiere Pro</b><b class="tool"><img class="ti" src="../media/tool-ae.png" alt="" width="40" height="40">After Effects</b></div>
+  </div>
+</section>
+
 <section class="about" id="sobre">
   <div class="about-grid">
     <div>
@@ -152,6 +196,7 @@
         <div class="card3d-row"><span>Focus</span><span>Short-form video</span></div>
         <div class="card3d-row"><span>Formats</span><span>Reels / Shorts / TikTok</span></div>
         <div class="card3d-row"><span>Based in</span><span>Brazil</span></div>
+        <div class="card3d-row"><span>Tools</span><span>Premiere Pro / After Effects</span></div>
       </div>
     </div></div>
   </div>
@@ -173,6 +218,8 @@
   </div>
 </section>
 </main>
+
+<div class="fab"><a class="button button-primary" href="#contato" data-nav>Talk to me</a></div>
 
 <footer class="foot"><span>© 2026 Pedro Ryan</span><span>Video Editor / Brazil</span><a href="https://www.instagram.com/pedrofr_editor/" target="_blank" rel="noopener">Instagram</a><a href="../">Português</a></footer>
 

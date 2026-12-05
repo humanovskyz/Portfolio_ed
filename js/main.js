@@ -1,14 +1,17 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
-import { PROJECTS } from './projects.js';
+import { PROJECTS, LONGFORM, REEL, HERO_TEXTURES } from './projects.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const LANG = document.documentElement.lang.startsWith('en') ? 'en' : 'pt';
 const BASE = LANG === 'en' ? '../' : '';
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+let LITE = false;
+try { LITE = localStorage.getItem('lite') === '1'; } catch (e) {}
+if (LITE) document.documentElement.classList.add('lite');
+const REDUCED = LITE || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = !LITE && matchMedia('(hover:hover) and (pointer:fine)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -117,6 +120,7 @@ function frameTexture(i, n) {
 function initGL() {
   const canvas = $('#gl');
   if (!canvas) return;
+  if (LITE) { document.documentElement.classList.add('no-webgl'); return; }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -141,6 +145,15 @@ function initGL() {
   const bodyGeo = new RoundedBoxGeometry(1.15, 1.7, 0.09, 4, 0.07);
   const metal = new THREE.MeshStandardMaterial({ color: 0x1b1b1f, metalness: 1, roughness: .28 });
   const screenGeo = new THREE.PlaneGeometry(.98, 1.52);
+  // vídeos reais dentro de algumas lâminas (clipes pequenos, já com a cor da marca)
+  const vids = [];
+  const vtex = innerWidth < 700 ? [] : (HERO_TEXTURES || []).filter(Boolean).map(src => {
+    const v = document.createElement('video');
+    v.src = BASE + src; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    vids.push(v);
+    const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  });
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2;
     const holder = new THREE.Group();
@@ -148,7 +161,7 @@ function initGL() {
     holder.rotation.z = a - Math.PI / 2;
     const tilt = new THREE.Group(); tilt.rotation.y = .62; holder.add(tilt);
     const body = new THREE.Mesh(bodyGeo, metal); tilt.add(body);
-    const scr = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: frameTexture(i, N), toneMapped: false }));
+    const scr = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: (vtex.length && i % 3 === 1) ? vtex[Math.floor(i / 3) % vtex.length] : frameTexture(i, N), toneMapped: false }));
     scr.position.z = .048; tilt.add(scr);
     blades.add(holder);
   }
@@ -193,13 +206,19 @@ function initGL() {
     gl.visible = e.isIntersecting;
     if (gl.visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     else if (!gl.visible) { cancelAnimationFrame(raf); raf = 0; }
+    vids.forEach(v => gl.visible ? v.play().catch(() => {}) : v.pause());
   }, { threshold: 0 }).observe($('.hero'));
 
   const clock = new THREE.Clock();
   function frame() {
     raf = requestAnimationFrame(frame);
     const now = performance.now(); acc += now - last; last = now;
-    if (++nf === 60) { if (acc / 60 > 26 && dpr > 1) { dpr = 1; renderer.setPixelRatio(1); resize(); } acc = 0; nf = 0; }
+    if (++nf === 60) {
+      const avg = acc / 60;
+      if (avg > 26 && dpr > 1) { dpr = 1; renderer.setPixelRatio(1); resize(); }
+      else if (avg > 42 && !gl.hinted) { gl.hinted = true; toast(document.body.dataset.liteHint || ''); }
+      acc = 0; nf = 0;
+    }
     const t = clock.getElapsedTime();
     cur.p = lerp(cur.p, gl.progress, .07);
     cur.mx = lerp(cur.mx, gl.mx, .05); cur.my = lerp(cur.my, gl.my, .05);
@@ -515,6 +534,101 @@ function setupCursor() {
   });
 }
 
+/* ---------- vídeos longos (vaga reservada) ---------- */
+function buildLong() {
+  const list = $('#long-list'); if (!list) return;
+  const L = list.dataset;
+  LONGFORM.forEach(p => {
+    const has = !!p.src;
+    const el = document.createElement('div');
+    el.className = 'lcard' + (has ? ' has-video' : '');
+    el.style.aspectRatio = p.ratio || '16/9';
+    el.setAttribute('role', 'button'); el.tabIndex = 0;
+    el.dataset.cursor = has ? L.play : L.soon;
+    el.innerHTML = `<div class="card-bg"></div>
+      ${has ? `<video muted loop playsinline preload="metadata" ${p.poster ? `poster="${BASE}${p.poster}"` : ''} src="${BASE}${p.src}"></video>` : ''}
+      <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+      <div class="card-top mono"><span class="card-chip">${has ? 'REC' : L.slot}</span><span>16:9</span></div>
+      <div class="lcard-mid"><div class="slot-icon">${has ? '▶' : '+'}</div>${has ? '' : `<div class="slot-tc">00:00:00:00</div><div class="slot-note mono">${L.note}</div>`}</div>
+      <div class="lcard-title">${p.title[LANG]}</div>`;
+    const go = e => has ? openLightbox(BASE + p.src, e.clientX || innerWidth / 2, e.clientY || innerHeight / 2) : toast(L.toast);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+    const vid = $('video', el);
+    if (vid && FINE) { el.addEventListener('pointerenter', () => vid.play().catch(() => {})); el.addEventListener('pointerleave', () => vid.pause()); }
+    list.appendChild(el);
+  });
+}
+
+/* ---------- serviços: tilt 3D ---------- */
+function setupServices() {
+  if (!FINE) return;
+  $$('.svc').forEach(wrap => {
+    const inner = $('.svc-in', wrap);
+    wrap.addEventListener('pointermove', e => {
+      const r = wrap.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
+      inner.style.transform = `perspective(1100px) rotateY(${(x - .5) * 7}deg) rotateX(${-(y - .5) * 6}deg)`;
+      inner.style.setProperty('--mx', x * 100 + '%'); inner.style.setProperty('--my', y * 100 + '%');
+    });
+    wrap.addEventListener('pointerleave', () => { inner.style.transform = ''; });
+  });
+}
+
+/* ---------- antes x depois (a agulha) ---------- */
+function setupBA() {
+  const st = $('#ba'); if (!st) return;
+  const raw = $('.ba-raw', st), fin = $('.ba-fin', st), rng = $('.ba-range', st);
+  const needle = $('.ba-needle', st);
+  const set = v => { v = clamp(v, 0, 100); st.style.setProperty('--x', v + '%'); rng.value = v; };
+  set(50);
+  let touched = false;
+  rng.addEventListener('input', () => { touched = true; st.classList.add('used'); set(+rng.value); });
+  // sincronia: o editado manda, o bruto segue
+  let on = false, raf = 0;
+  const tick = () => {
+    if (!on) return;
+    const t = fin.currentTime;
+    if (t <= raw.duration - .05) { if (raw.paused) raw.play().catch(() => {}); if (Math.abs(raw.currentTime - t) > .12) raw.currentTime = t; }
+    else raw.pause();
+    raf = requestAnimationFrame(tick);
+  };
+  const io = new IntersectionObserver(([e]) => {
+    on = e.isIntersecting;
+    if (on) { fin.play().catch(() => {}); raw.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+    else { fin.pause(); raw.pause(); cancelAnimationFrame(raf); }
+  }, { threshold: .25 });
+  io.observe(st);
+  // varredura de demonstração até a pessoa mexer
+  if (!REDUCED) {
+    const o = { v: 50 };
+    ScrollTrigger.create({ trigger: st, start: 'top 65%', once: true, onEnter: () => {
+      gsap.timeline({ onComplete: () => { if (!touched) set(50); } })
+        .to(o, { v: 14, duration: 1.1, ease: 'power2.inOut', onUpdate: () => !touched && set(o.v) })
+        .to(o, { v: 86, duration: 1.5, ease: 'power2.inOut', onUpdate: () => !touched && set(o.v) })
+        .to(o, { v: 50, duration: 1, ease: 'power2.inOut', onUpdate: () => !touched && set(o.v) });
+    } });
+  }
+}
+
+/* ---------- botão fixo, modo leve, reel ---------- */
+function setupExtras() {
+  ScrollTrigger.create({ trigger: '.marquee', start: 'top 60%', endTrigger: '.contact', end: 'top 72%', toggleClass: { targets: '.fab', className: 'show' } });
+  $$('[data-lite]').forEach(btn => {
+    btn.textContent = LITE ? btn.dataset.on : btn.dataset.off;
+    btn.setAttribute('aria-pressed', LITE ? 'true' : 'false');
+    btn.addEventListener('click', () => {
+      try { localStorage.setItem('lite', LITE ? '0' : '1'); } catch (e) {}
+      location.reload();
+    });
+  });
+  const acts = $('.hero-actions');
+  if (acts && REEL && REEL.src) {
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'button button-ghost'; r.textContent = acts.dataset.reel || 'Reel';
+    r.addEventListener('click', e => openLightbox(BASE + REEL.src, e.clientX, e.clientY));
+    acts.appendChild(r);
+  }
+}
+
 /* ---------- roll nos botões ---------- */
 function setupRoll() {
   $$('.button').forEach(b => {
@@ -594,11 +708,15 @@ function boot() {
   buildWork();
   setupScroll();
   setupContact();
+  buildLong();
+  setupServices();
+  setupBA();
+  setupExtras();
   setupRoll();
   setupProcessVis();
   ScrollTrigger.create({ trigger: '.statement', start: 'top 40px', end: 'bottom 40px', toggleClass: { targets: '.nav', className: 'on-light' } });
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px' });
-  $$('.statement,.work,.manifesto,.process,.about,.contact').forEach(s => io.observe(s));
+  $$('.statement,.work,.manifesto,.process,.ba,.services,.about,.contact').forEach(s => io.observe(s));
   runLoader();
   const refresh = () => ScrollTrigger.refresh();
   addEventListener('load', refresh);

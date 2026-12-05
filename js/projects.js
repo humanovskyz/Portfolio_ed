@@ -12,9 +12,27 @@
 export const PROJECTS = [
   { title: { pt: 'The First Test of Higher Price', en: 'The First Test of Higher Price' }, tags: ['Legendas', 'Motion', 'Ritmo'], src: 'media/higherprice.mp4', poster: 'media/higherprice.jpg', ratio: '4/3' },
   { title: { pt: 'Get Rich or Die Trying', en: 'Get Rich or Die Trying' }, tags: ['Legendas', 'Ritmo'], src: 'media/getrichordietrying.mp4', poster: 'media/getrichordietrying.jpg', ratio: '4/3' },
-  { title: { pt: 'Projeto 03', en: 'Project 03' }, tags: ['Shorts', 'Legendas'],      src: '', poster: '' },
-  { title: { pt: 'Projeto 04', en: 'Project 04' }, tags: ['TikTok', 'Som'],           src: '', poster: '' },
-  { title: { pt: 'Projeto 05', en: 'Project 05' }, tags: ['Reels', 'Motion'],         src: '', poster: '' },
-  { title: { pt: 'Projeto 06', en: 'Project 06' }, tags: ['Shorts', 'Color'],         src: '', poster: '' },
-  { title: { pt: 'Projeto 07', en: 'Project 07' }, tags: ['TikTok', 'Storytelling'],  src: '', poster: '' },
+  { title: { pt: 'Novo projeto', en: 'New project' }, tags: ['Em breve'], src: '', poster: '' },
 ];
+
+/* ==========================================================
+   VÍDEOS LONGOS (seção Serviços)
+   Quando o vídeo do 2001 estiver pronto: salve em /media/, preencha src e poster.
+   Vazio = aparece como "Vaga reservada".
+   ========================================================== */
+export const LONGFORM = [
+  { title: { pt: 'Vídeo longo', en: 'Long-form video' }, src: '', poster: '', ratio: '16/9' },
+];
+
+/* ==========================================================
+   REEL (botão "Assistir reel" no topo). Vazio = o botão não aparece.
+   Quando tiver o reel pronto (20–30s), salve em /media/ e preencha src.
+   ========================================================== */
+export const REEL = { src: '', poster: '' };
+
+/* ==========================================================
+   VÍDEOS DENTRO DA TURBINA 3D (topo do site)
+   Clipes curtos, sem áudio, pequenos (~240x372, até ~300 KB cada).
+   Troque pelos seus melhores trechos quando quiser.
+   ========================================================== */
+export const HERO_TEXTURES = ['media/tex-1.mp4', 'media/tex-2.mp4'];
