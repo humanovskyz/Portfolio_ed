@@ -6,6 +6,7 @@ import { PROJECTS } from './projects.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const LANG = document.documentElement.lang.startsWith('en') ? 'en' : 'pt';
+const BASE = LANG === 'en' ? '../' : '';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -115,7 +116,8 @@ function initGL() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { document.documentElement.classList.add('no-webgl'); return; }
   gl.ok = true;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  let dpr = Math.min(devicePixelRatio, 1.25);
+  renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -131,7 +133,7 @@ function initGL() {
   const N = 14, R = 2.7;
   const blades = new THREE.Group(); rig.add(blades);
   const bodyGeo = new RoundedBoxGeometry(1.15, 1.7, 0.09, 4, 0.07);
-  const metal = new THREE.MeshPhysicalMaterial({ color: 0x1b1b1f, metalness: 1, roughness: .22, clearcoat: 1, clearcoatRoughness: .12 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x1b1b1f, metalness: 1, roughness: .28 });
   const screenGeo = new THREE.PlaneGeometry(.98, 1.52);
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2;
@@ -151,13 +153,13 @@ function initGL() {
   rig.add(ring2);
   // hub
   const hub = new THREE.Group(); rig.add(hub);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(.62, 64, 64), new THREE.MeshPhysicalMaterial({ color: 0xdadada, metalness: 1, roughness: .08, clearcoat: 1 }));
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.62, 40, 40), new THREE.MeshStandardMaterial({ color: 0xdadada, metalness: 1, roughness: .1 }));
   hub.add(core);
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(.95, .045, 24, 120), new THREE.MeshPhysicalMaterial({ color: 0xdf241f, emissive: 0x8a0f0c, emissiveIntensity: 1, metalness: .8, roughness: .2 }));
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(.95, .045, 16, 90), new THREE.MeshStandardMaterial({ color: 0xdf241f, emissive: 0x8a0f0c, emissiveIntensity: 1, metalness: .8, roughness: .25 }));
   halo.rotation.x = Math.PI / 2.4; hub.add(halo);
   const halo2 = halo.clone(); halo2.rotation.x = -Math.PI / 2.6; halo2.rotation.y = .6; halo2.scale.setScalar(1.25); hub.add(halo2);
   // partículas
-  const pc = 700, pg = new THREE.BufferGeometry(), pp = new Float32Array(pc * 3);
+  const pc = 320, pg = new THREE.BufferGeometry(), pp = new Float32Array(pc * 3);
   for (let i = 0; i < pc; i++) { const r = 3 + Math.random() * 9, a = Math.random() * 6.283; pp[i * 3] = Math.cos(a) * r; pp[i * 3 + 1] = Math.sin(a) * r; pp[i * 3 + 2] = -6 + Math.random() * 18; }
   pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
   const pts = new THREE.Points(pg, new THREE.PointsMaterial({ size: .028, color: 0xf2efea, transparent: true, opacity: .55, sizeAttenuation: true }));
@@ -168,7 +170,6 @@ function initGL() {
   const l3 = new THREE.PointLight(0xdf241f, 30, 20); l3.position.set(0, 0, -2); scene.add(l3);
 
   const cur = { p: 0, mx: 0, my: 0 };
-  const flood = $('.hero-flood');
   const hudRec = $('#hud-t');
 
   function resize() {
@@ -181,12 +182,18 @@ function initGL() {
   }
   resize(); addEventListener('resize', resize);
 
-  new IntersectionObserver(([e]) => { gl.visible = e.isIntersecting; }, { threshold: 0 }).observe($('.hero'));
+  let raf = 0, last = performance.now(), acc = 0, nf = 0;
+  new IntersectionObserver(([e]) => {
+    gl.visible = e.isIntersecting;
+    if (gl.visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    else if (!gl.visible) { cancelAnimationFrame(raf); raf = 0; }
+  }, { threshold: 0 }).observe($('.hero'));
 
   const clock = new THREE.Clock();
   function frame() {
-    requestAnimationFrame(frame);
-    if (!gl.visible && !document.hidden) { return; }
+    raf = requestAnimationFrame(frame);
+    const now = performance.now(); acc += now - last; last = now;
+    if (++nf === 60) { if (acc / 60 > 26 && dpr > 1) { dpr = 1; renderer.setPixelRatio(1); resize(); } acc = 0; nf = 0; }
     const t = clock.getElapsedTime();
     cur.p = lerp(cur.p, gl.progress, .07);
     cur.mx = lerp(cur.mx, gl.mx, .05); cur.my = lerp(cur.my, gl.my, .05);
@@ -208,7 +215,7 @@ function initGL() {
     l1.position.x = -3 + Math.sin(t * .5) * 1.5; l2.position.y = -2 + Math.cos(t * .4) * 1.5;
 
     renderer.render(scene, camera);
-    if (hudRec) hudRec.textContent = String(Math.floor(p * 99)).padStart(2, '0');
+    if (hudRec) { const v = String(Math.floor(p * 99)).padStart(2, '0'); if (hudRec.textContent !== v) hudRec.textContent = v; }
   }
   frame();
 }
@@ -242,13 +249,18 @@ function intro() {
   const l1 = splitChars($('.hero-title .l1'));
   const l2 = splitChars($('.hero-title .l2'));
   if (REDUCED) { ScrollTrigger.refresh(); return; }
+  $('.hero-title').classList.add('flip');
+  const from = { '--rx': '-90deg', '--sy': 1.5, opacity: 0 }, to = { '--rx': '0deg', '--sy': 1, opacity: 1, duration: 1.2, ease: 'power3.out' };
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  tl.from(l1, { yPercent: 115, rotate: 6, duration: 1.3, stagger: .045 }, 0)
-    .from(l2, { yPercent: 115, rotate: -6, duration: 1.3, stagger: .045 }, .15)
+  tl.fromTo(l1, from, { ...to, stagger: { each: .06, from: 'random' } }, 0)
+    .fromTo(l2, from, { ...to, stagger: { each: .06, from: 'random' } }, .2)
     .from('.hero-bottom > *', { y: 30, opacity: 0, duration: 1.1, stagger: .12 }, .5)
     .from('.hud > *', { opacity: 0, duration: 1, stagger: .08 }, .6)
     .from('.nav > *', { y: -24, opacity: 0, duration: 1, stagger: .1 }, .4)
     .from('#gl', { opacity: 0, scale: 1.12, duration: 2.2, ease: 'power3.out' }, 0);
+  // saída: letras viram de volta ao rolar (como no Cappen)
+  gsap.to([...l1, ...l2], { '--rx': '90deg', '--sy': 1.5, opacity: 0, ease: 'none', stagger: { each: .02, from: 'start' },
+    scrollTrigger: { trigger: '.hero', start: '6% top', end: '44% top', scrub: true } });
 }
 
 /* ==========================================================
@@ -263,12 +275,14 @@ function setupScroll() {
     trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: true,
     onUpdate: s => { gl.progress = s.progress; }
   });
-  gsap.to('.hero-content', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '5% top', end: '42% top', scrub: true } });
+  gsap.to('.hero-bottom', { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '5% top', end: '42% top', scrub: true } });
   const floodEl = $('.hero-flood');
   ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom bottom', onUpdate: s => { floodEl.style.opacity = clamp((s.progress - .78) / .18, 0, 1); } });
   gsap.to('.hud', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '55% top', end: '75% top', scrub: true } });
 
   // marquee
+  let mqOn = true;
+  new IntersectionObserver(([e]) => { mqOn = e.isIntersecting; }, { rootMargin: '120px' }).observe($('.marquee'));
   const rows = $$('.marquee-row');
   rows.forEach((row, i) => {
     const dir = i % 2 ? 1 : -1;
@@ -278,6 +292,7 @@ function setupScroll() {
     const base = (i % 2 ? 1 : -1) * 70;
     let last = 0;
     gsap.ticker.add((time, dt) => {
+      if (!mqOn) return;
       const vel = lenis ? lenis.velocity : 0;
       const speed = base * (1 + Math.min(Math.abs(vel) * .35, 6)) * (vel < 0 ? -1 : 1) * (REDUCED ? 0 : 1);
       st.x += speed * dt / 1000;
@@ -292,14 +307,15 @@ function setupScroll() {
   if (stext) {
     const words = splitWords(stext, { mask: false, cls: 'sw' });
     stext.classList.add('is-split');
-    gsap.to(words, { opacity: 1, ease: 'none', stagger: .12, scrollTrigger: { trigger: stext, start: 'top 82%', end: 'bottom 55%', scrub: .6 } });
+    gsap.to(words, { opacity: 1, ease: 'none', stagger: .12, scrollTrigger: { trigger: stext, start: 'top 82%', end: 'bottom 55%', scrub: true } });
     $$('.pill', stext).forEach(p => gsap.from(p, { scaleX: 0, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 88%', end: 'top 60%', scrub: true } }));
   }
 
   // headings split
   $$('[data-split="words"]').forEach(el => {
+    el.classList.add('flip-w');
     const ws = splitWords(el);
-    gsap.from(ws, { yPercent: 118, rotate: 4, duration: 1.2, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: el, start: 'top 86%' } });
+    gsap.fromTo(ws, { '--rx': '-90deg', '--sy': 1.4, opacity: 0 }, { '--rx': '0deg', '--sy': 1, opacity: 1, duration: 1.05, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: el, start: 'top 86%' } });
   });
   $$('[data-reveal]').forEach(el => {
     gsap.fromTo(el, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
@@ -319,7 +335,7 @@ function setupScroll() {
   pc.forEach((c, i) => {
     const next = pc[i + 1];
     if (!next) return;
-    gsap.to(c, { scale: .93, filter: 'brightness(.5)', ease: 'none', scrollTrigger: { trigger: next, start: 'top 80%', end: 'top 14%', scrub: true } });
+    gsap.to(c, { scale: .93, '--d': .55, ease: 'none', scrollTrigger: { trigger: next, start: 'top 80%', end: 'top 14%', scrub: true } });
   });
 
   // sobre
@@ -354,12 +370,13 @@ function buildWork() {
     const card = document.createElement('article');
     card.className = 'card' + (has ? ' has-video' : '');
     const n = String(i + 1).padStart(2, '0');
+    if (p.ratio) card.style.aspectRatio = p.ratio;
     card.innerHTML = `
       <div class="card-num" aria-hidden="true">${n}</div>
       <div class="card-scroll"><div class="card-tilt">
         <div class="card-face" ${has ? `role="button" tabindex="0" data-cursor="${L.play}"` : `data-cursor="${L.soon}"`}>
           <div class="card-bg"></div>
-          ${has ? `<video muted loop playsinline preload="metadata" ${p.poster ? `poster="${p.poster}"` : ''} src="${p.src}"></video>` : ''}
+          ${has ? `<video muted loop playsinline preload="metadata" ${p.poster ? `poster="${BASE}${p.poster}"` : ''} src="${BASE}${p.src}"></video>` : ''}
           <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
           <div class="card-top mono"><span class="card-chip">${has ? 'REC' : L.slot}</span><span>${n} / ${String(PROJECTS.length).padStart(2, '0')}</span></div>
           <div class="card-mid">
@@ -374,18 +391,21 @@ function buildWork() {
     track.insertBefore(card, end);
     const face = $('.card-face', card), tilt = $('.card-tilt', card), vid = $('video', card);
     if (FINE) {
-      face.addEventListener('pointermove', e => {
-        const r = face.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        tilt.style.transform = `rotateY(${(x - .5) * 18}deg) rotateX(${-(y - .5) * 14}deg)`;
+      // ouve no .card (caixa estável) e não no face (que se mexe com o tilt) -> evita o loop enter/leave que piscava
+      let playing = false;
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
+        tilt.style.transform = `perspective(900px) rotateY(${(x - .5) * 16}deg) rotateX(${-(y - .5) * 12}deg)`;
         face.style.setProperty('--mx', x * 100 + '%'); face.style.setProperty('--my', y * 100 + '%');
-        vid && vid.play().catch(() => {});
+        if (vid && !playing) { playing = true; vid.play().catch(() => {}); }
       });
-      face.addEventListener('pointerleave', () => { tilt.style.transform = ''; vid && vid.pause(); });
+      card.addEventListener('pointerleave', () => { tilt.style.transform = ''; playing = false; vid && vid.pause(); });
     }
-    face.addEventListener('click', e => has ? openLightbox(p.src, e.clientX, e.clientY) : toast(L.toast));
-    face.addEventListener('keydown', e => { if (has && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLightbox(p.src, innerWidth / 2, innerHeight / 2); } });
+    card.addEventListener('click', e => has ? openLightbox(BASE + p.src, e.clientX, e.clientY) : toast(L.toast));
+    face.addEventListener('keydown', e => { if (has && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLightbox(BASE + p.src, innerWidth / 2, innerHeight / 2); } });
   });
 
+  const tot = $('#work-total'); if (tot) tot.textContent = String(PROJECTS.length).padStart(2, '0');
   const mm = gsap.matchMedia();
   mm.add('(min-width: 900px)', () => {
     const pin = $('.work-pin');
@@ -393,7 +413,7 @@ function buildWork() {
     const tween = gsap.to(track, {
       x: () => -dist(), ease: 'none',
       scrollTrigger: {
-        trigger: pin, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .8, anticipatePin: 1, invalidateOnRefresh: true,
+        trigger: pin, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .4, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: s => {
           const bar = $('.work-bar i'); if (bar) bar.style.transform = `scaleX(${s.progress})`;
           const cnt = $('#work-count'); if (cnt) cnt.textContent = String(clamp(Math.round(s.progress * PROJECTS.length + .0001), 1, PROJECTS.length)).padStart(2, '0');
@@ -402,7 +422,7 @@ function buildWork() {
     });
     $$('.card').forEach(card => {
       const sc = $('.card-scroll', card);
-      gsap.fromTo(sc, { rotateY: 34, z: -120 }, { rotateY: -34, z: -120, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+      gsap.fromTo(sc, { rotateY: 30, transformPerspective: 1400 }, { rotateY: -30, transformPerspective: 1400, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
       gsap.fromTo(sc, { y: 40 }, { y: -40, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
       gsap.fromTo($('.card-num', card), { x: 120 }, { x: -120, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
     });
@@ -489,6 +509,60 @@ function setupCursor() {
   });
 }
 
+/* ---------- roll nos botões ---------- */
+function setupRoll() {
+  $$('.button').forEach(b => {
+    const txt = b.textContent.trim(); if (!txt || b.children.length) return;
+    b.textContent = '';
+    const roll = document.createElement('span'); roll.className = 'roll'; roll.setAttribute('aria-label', txt);
+    [1, 2].forEach(n => {
+      const l = document.createElement('span'); l.className = 'rl' + (n === 2 ? ' r2' : ''); l.setAttribute('aria-hidden', 'true');
+      [...txt].forEach((ch, i) => { const c = document.createElement('span'); c.className = 'rc'; c.style.setProperty('--i', i); c.textContent = ch; l.appendChild(c); });
+      roll.appendChild(l);
+    });
+    b.appendChild(roll);
+  });
+}
+
+/* ---------- processo: 3D interativo ---------- */
+function setupProcessVis() {
+  $$('.pcard-vis').forEach(vis => {
+    const inner = vis.querySelector('.sb,.tline,.fin'); if (!inner) return;
+    const rx = gsap.quickTo(inner, 'rotationX', { duration: .7, ease: 'power3.out' });
+    const ry = gsap.quickTo(inner, 'rotationY', { duration: .7, ease: 'power3.out' });
+    vis.addEventListener('pointermove', e => {
+      const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      ry(x * 34); rx(-y * 26);
+    });
+    vis.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  });
+  $$('.sb i').forEach(i => i.addEventListener('click', () => { i.classList.toggle('on'); i.style.animation = 'none'; }));
+  // timeline: agulha arrastável
+  const tl = $('.tline'), head = $('.tline-head');
+  if (tl && head) {
+    let drag = false, idle;
+    const move = e => {
+      const r = tl.getBoundingClientRect();
+      const x = clamp(e.clientX - r.left, 20, r.width - 22);
+      head.style.animation = 'none'; head.style.left = x + 'px';
+      const hx = head.getBoundingClientRect().left;
+      $$('.tline-row i', tl).forEach(c => { const cr = c.getBoundingClientRect(); c.classList.toggle('hit', hx >= cr.left && hx <= cr.right); });
+      clearTimeout(idle); idle = setTimeout(() => { head.style.animation = ''; head.style.left = ''; $$('.tline-row i', tl).forEach(c => c.classList.remove('hit')); }, 3200);
+    };
+    tl.addEventListener('pointerdown', e => { drag = true; tl.setPointerCapture(e.pointerId); move(e); });
+    tl.addEventListener('pointermove', e => { if (drag) move(e); });
+    ['pointerup', 'pointercancel'].forEach(ev => tl.addEventListener(ev, () => { drag = false; }));
+  }
+  // acabamento: arrastar muda a cor
+  const fin = $('.fin');
+  if (fin) {
+    let drag = false, sx = 0, hue = 0, h0 = 0;
+    fin.addEventListener('pointerdown', e => { drag = true; sx = e.clientX; h0 = hue; fin.setPointerCapture(e.pointerId); fin.style.cursor = 'grabbing'; });
+    fin.addEventListener('pointermove', e => { if (!drag) return; hue = h0 + (e.clientX - sx) * 1.2; fin.style.setProperty('--hue', hue + 'deg'); });
+    ['pointerup', 'pointercancel'].forEach(ev => fin.addEventListener(ev, () => { drag = false; fin.style.cursor = ''; }));
+  }
+}
+
 /* ==========================================================
    Contato — frase
    ========================================================== */
@@ -514,8 +588,11 @@ function boot() {
   buildWork();
   setupScroll();
   setupContact();
-  // título do menu hero: botões internos
-  $$('.hero [data-nav]').forEach(() => {});
+  setupRoll();
+  setupProcessVis();
+  ScrollTrigger.create({ trigger: '.statement', start: 'top 40px', end: 'bottom 40px', toggleClass: { targets: '.nav', className: 'on-light' } });
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px' });
+  $$('.statement,.work,.manifesto,.process,.about,.contact').forEach(s => io.observe(s));
   runLoader();
   const refresh = () => ScrollTrigger.refresh();
   addEventListener('load', refresh);
