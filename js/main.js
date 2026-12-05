@@ -26,8 +26,14 @@ if (!REDUCED && window.Lenis) {
 const scrollToEl = (target) => {
   const el = typeof target === 'string' ? $(target) : target;
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) });
-  else el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+  const y0 = scrollY;
+  const dest = () => Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY));
+  if (lenis) {
+    lenis.start();
+    lenis.scrollTo(el, { force: true, duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) });
+    // plano B: se por algum motivo o Lenis não se mover, rola direto
+    setTimeout(() => { if (Math.abs(scrollY - y0) < 2 && Math.abs(scrollY - dest()) > 4) window.scrollTo(0, dest()); }, 600);
+  } else window.scrollTo({ top: dest(), behavior: REDUCED ? 'auto' : 'smooth' });
 };
 
 /* ---------- split ---------- */
@@ -259,7 +265,7 @@ function intro() {
     .from('.nav > *', { y: -24, opacity: 0, duration: 1, stagger: .1 }, .4)
     .from('#gl', { opacity: 0, scale: 1.12, duration: 2.2, ease: 'power3.out' }, 0);
   // saída: letras viram de volta ao rolar (como no Cappen)
-  gsap.to([...l1, ...l2], { '--rx': '90deg', '--sy': 1.5, opacity: 0, ease: 'none', stagger: { each: .02, from: 'start' },
+  gsap.fromTo([...l1, ...l2], { '--rx': '0deg', '--sy': 1, opacity: 1 }, { '--rx': '90deg', '--sy': 1.5, opacity: 0, ease: 'none', immediateRender: false, stagger: { each: .02, from: 'start' },
     scrollTrigger: { trigger: '.hero', start: '6% top', end: '44% top', scrub: true } });
 }
 
@@ -474,7 +480,7 @@ $$('[data-nav]').forEach(a => a.addEventListener('click', e => {
   const h = a.getAttribute('href');
   if (h && h.startsWith('#')) {
     e.preventDefault();
-    const wasOpen = menuOpen; closeMenu();
+    const wasOpen = menuOpen; closeMenu(); lenis && lenis.start();
     setTimeout(() => scrollToEl(h), wasOpen ? 500 : 0);
   }
 }));
